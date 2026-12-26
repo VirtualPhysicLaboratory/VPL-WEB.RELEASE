@@ -500,7 +500,7 @@
     <section id="download">
       <div class="section-head">
         <h2>Download VPL Installer</h2>
-        <p>Standalone Windows build (<span class="mono">VPL.exe</span>). Replace the placeholder link once your PyInstaller build is uploaded.</p>
+        <p>Standalone Windows build (<span class="mono">VPL.exe</span>). No Python installation required.</p>
       </div>
 
       <div class="card highlight">
@@ -512,14 +512,22 @@
             and built-in drag-and-drop experiment loading.
           </p>
         </div>
-        <div class="cta-row" style="justify-content: flex-start;">
-          <!-- TODO: Replace href with your real GitHub Release / installer URL later -->
-          <button class="btn btn-primary" onclick="notify('Installer link will be added right after PyInstaller packaging.')">
-            ⬇ Get VPL.exe (Coming Soon)
-          </button>
-          <span class="mono" style="align-self: center; font-size: 0.8rem; color: var(--text-muted);">
-            Windows 8.1 / 10 / 11 • x64
-          </span>
+        <div>
+          <div class="cta-row" style="justify-content: flex-start;">
+            <a
+              href="https://github.com/VirtualPhysicLaboratory/VPL-RELEASES/releases/download/v0.9/VPL.exe"
+              class="btn btn-primary"
+              download
+            >
+              ⬇ Download VPL.exe
+            </a>
+            <span class="mono" style="align-self: center; font-size: 0.8rem; color: var(--text-muted);">
+              Windows 8.1 / 10 / 11 • x64
+            </span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;">
+            No Python needed. If Windows SmartScreen appears on first launch, click <strong>More info → Run anyway</strong>.
+          </p>
         </div>
       </div>
     </section>
