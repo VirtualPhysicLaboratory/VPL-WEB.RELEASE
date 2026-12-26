@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPL — Virtual Physics Laboratory</title>
+  <style>
+    :root,
+    [data-theme="default"] {
+      --bg-main: #0b1120;
+      --bg-panel: #11192d;
+      --bg-elevated: #1b2742;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #243354;
+    }
+
+    [data-theme="dawn"] {
+      --bg-main: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-elevated: #e8edf5;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    [data-theme="dusk"] {
+      --bg-main: #14101c;
+      --bg-panel: #1e1829;
+      --bg-elevated: #2a213b;
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #a8a2b8;
+      --border: #3a2e52;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.6px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      background: var(--bg-elevated);
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .hero-logo {
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b1120;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-elevated);
+    }
+
+    .btn-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    /* Sections */
+    section {
+      padding: 40px 0;
+    }
+
+    .section-head {
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Cards & Grids */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card.highlight {
+      border-color: var(--accent);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card-tag.soon {
+      color: var(--warn);
+    }
+
+    .card-tag.ok {
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .code-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .step {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    .step h4 {
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .step p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Status Notice */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 28px 0;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-inner a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <!-- Inline SVG Circular VPL Logo -->
+        <svg width="38" height="38" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="VPL Logo">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e2e8f0" />
+              <stop offset="50%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#94a3b8" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="#0b152a" stroke="url(#ringGrad)" stroke-width="5" />
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" />
+          <!-- Circuit / Node Accents -->
+          <line x1="60" y1="14" x2="60" y2="26" stroke="#cbd5e1" stroke-width="2" />
+          <circle cx="60" cy="14" r="3" fill="#38bdf8" />
+          <line x1="60" y1="94" x2="60" y2="106" stroke="#cbd5e1" stroke-width="2" />
+          <circle cx="60" cy="106" r="3" fill="#38bdf8" />
+          <!-- Monogram -->
+          <text x="60" y="69" text-anchor="middle" fill="#f1f5f9" font-family="Consolas, monospace" font-size="30" font-weight="800" letter-spacing="2">VPL</text>
+        </svg>
+        <div>
+          <div class="brand-title">Virtual Physics Laboratory</div>
+          <div class="brand-sub mono">POWERED BY: HOQUESTATION</div>
+        </div>
+      </a>
+
+      <div class="nav-right">
+        <a href="#download" class="nav-link">Download</a>
+        <a href="#experiments" class="nav-link">Experiments</a>
+        <a href="#guide" class="nav-link">How to Use</a>
+        <div class="theme-switch" role="group" aria-label="Theme Switcher">
+          <button class="theme-btn active" data-set-theme="default">DEFAULT</button>
+          <button class="theme-btn" data-set-theme="dawn">DAWN</button>
+          <button class="theme-btn" data-set-theme="dusk">DUSK</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-logo">
+        <svg width="96" height="96" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="VPL Emblem">
+          <defs>
+            <linearGradient id="heroRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="50%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="#0b152a" stroke="url(#heroRing)" stroke-width="5" />
+          <circle cx="60" cy="60" r="45" fill="none" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 4" />
+          <!-- Orbital Accent -->
+          <ellipse cx="60" cy="60" rx="39" ry="16" fill="none" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.5" transform="rotate(-24 60 60)" />
+          <circle cx="95" cy="45" r="3" fill="#38bdf8" />
+          <circle cx="25" cy="75" r="2.5" fill="#e2e8f0" />
+          <text x="60" y="69" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="30" font-weight="800" letter-spacing="2">VPL</text>
+        </svg>
+      </div>
+
+      <div class="badge mono">● VPL TERMINAL &nbsp;|&nbsp; OFFLINE PHYSICS ENGINE</div>
+      <h1>Run Interactive Physics Simulations on Your PC</h1>
+      <p>
+        VPL (Virtual Physics Laboratory) is a modular simulation terminal for students and developers.
+        Download the desktop installer and drop in custom <span class="mono">.py</span> experiments in seconds.
+      </p>
+
+      <div class="cta-row">
+        <a href="#download" class="btn btn-primary">Download VPL for Windows</a>
+        <a href="#experiments" class="btn btn-secondary">Browse Experiments</a>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download">
+      <div class="section-head">
+        <h2>Download VPL Installer</h2>
+        <p>Standalone Windows build (<span class="mono">VPL.exe</span>). Replace the placeholder link once your PyInstaller build is uploaded.</p>
+      </div>
+
+      <div class="card highlight">
+        <div>
+          <span class="card-tag ok mono">WINDOWS • STANDALONE</span>
+          <h3>VPL Desktop Terminal</h3>
+          <p>
+            Includes Student Mode, Developer Console, live Pre-Execution Risk Factor Points (RFP) engine,
+            and built-in drag-and-drop experiment loading.
+          </p>
+        </div>
+        <div class="cta-row" style="justify-content: flex-start;">
+          <!-- TODO: Replace href with your real GitHub Release / installer URL later -->
+          <button class="btn btn-primary" onclick="notify('Installer link will be added right after PyInstaller packaging.')">
+            ⬇ Get VPL.exe (Coming Soon)
+          </button>
+          <span class="mono" style="align-self: center; font-size: 0.8rem; color: var(--text-muted);">
+            Windows 8.1 / 10 / 11 • x64
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experiments Section -->
+    <section id="experiments">
+      <div class="section-head">
+        <h2>Experiments Library</h2>
+        <p>This is the page VPL's <strong>"Get Experiments ↗"</strong> button opens. Download <span class="mono">.py</span> files here and drop them into VPL.</p>
+      </div>
+
+      <div class="grid">
+        <!-- Double Slit Experiment Placeholder Card -->
+        <div class="card">
+          <div>
+            <span class="card-tag soon mono">MODULE • READY SOON</span>
+            <h3>Double Slit Experiment</h3>
+            <p>
+              Interactive wave interference &amp; quantum-style double slit simulation designed for VPL.
+              Source code download link will be added here.
+            </p>
+          </div>
+          <div class="cta-row" style="justify-content: flex-start;">
+            <!-- TODO: Replace with direct link to double_slit.py later -->
+            <button class="btn btn-ok" onclick="notify('double_slit.py download link will be published here soon.')">
+              Download double_slit.py
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Experiments Slot -->
+        <div class="card">
+          <div>
+            <span class="card-tag mono">DEVELOPER TEMPLATE</span>
+            <h3>Build Your Own Experiment</h3>
+            <p>Write any self-contained Python 3 script and drop it directly onto the VPL window.</p>
+            <div class="code-box mono" style="margin-top: 10px;">from pathlib import Path
+
+def run():
+    print("Running custom VPL experiment...")
+
+if __name__ == "__main__":
+    run()</div>
+          </div>
+          <div class="cta-row" style="justify-content: flex-start;">
+            <button class="btn btn-secondary" onclick="copyTemplate()">Copy Template</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start Guide -->
+    <section id="guide">
+      <div class="section-head">
+        <h2>How to Load an Experiment in VPL</h2>
+        <p>Three quick steps to go from download to simulation.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num mono">1</div>
+          <h4>Download the <span class="mono">.py</span> file</h4>
+          <p>Grab any official experiment file from the library above (for example, <span class="mono">double_slit.py</span>).</p>
+        </div>
+        <div class="step">
+          <div class="step-num mono">2</div>
+          <h4>Drag &amp; Drop onto VPL</h4>
+          <p>Drop the file anywhere on the VPL window. It is automatically saved into your <span class="mono">experiments\</span> folder.</p>
+        </div>
+        <div class="step">
+          <div class="step-num mono">3</div>
+          <h4>Press Enter to Launch</h4>
+          <p>VPL checks the live RFP safety estimate and launches your simulation right away.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>VPL — Virtual Physics Laboratory</strong> &nbsp;|&nbsp;
+        <span class="mono">POWERED BY: HOQUESTATION</span> &nbsp;|&nbsp; Created by <strong>ASEEF</strong>
+      </div>
+      <div>
+        Support: <a href="mailto:aero.innovationlab@gmail.com">aero.innovationlab@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast mono"></div>
+
+  <script>
+    // Theme Switcher (mirrors VPL DEFAULT / DAWN / DUSK)
+    const root = document.documentElement;
+    const themeBtns = document.querySelectorAll("[data-set-theme]");
+
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      themeBtns.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.setTheme === theme);
+      });
+      try {
+        localStorage.setItem("vpl_web_theme", theme);
+      } catch (e) {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem("vpl_web_theme"); } catch (e) { return null; }
+    })();
+    if (savedTheme) applyTheme(savedTheme);
+
+    themeBtns.forEach(btn => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+    });
+
+    // Toast notification
+    let toastTimer;
+    function notify(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    // Copy starter template
+    function copyTemplate() {
+      const tpl = `from pathlib import Path\n\ndef run():\n    print("Running custom VPL experiment...")\n\nif __name__ == "__main__":\n    run()`;
+      navigator.clipboard.writeText(tpl).then(() => {
+        notify("Starter template copied to clipboard!");
+      }).catch(() => {
+        notify("Could not copy automatically — select the text manually.");
+      });
+    }
+  </script>
+</body>
+</html>
