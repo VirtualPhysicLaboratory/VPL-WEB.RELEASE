@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create a VPL Experiment — Format Guide &amp; AI Prompt</title>
+  <style>
+    :root,
+    [data-theme="default"] {
+      --bg-main: #0b1120;
+      --bg-panel: #11192d;
+      --bg-elevated: #1b2742;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.14);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #243354;
+    }
+
+    [data-theme="dawn"] {
+      --bg-main: #f4f6fb;
+      --bg-panel: #ffffff;
+      --bg-elevated: #e8edf5;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --bad: #dc2626;
+      --bad-soft: rgba(220, 38, 38, 0.10);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    [data-theme="dusk"] {
+      --bg-main: #14101c;
+      --bg-panel: #1e1829;
+      --bg-elevated: #2a213b;
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #a8a2b8;
+      --border: #3a2e52;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .mono { font-family: Consolas, "Courier New", monospace; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-title { font-size: 1.05rem; font-weight: 700; }
+    .brand-sub { font-size: 0.72rem; color: var(--accent); letter-spacing: 0.6px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .nav-link:hover { color: var(--text-main); background: var(--bg-elevated); }
+
+    .theme-switch {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .theme-btn.active { background: var(--accent); color: #0b1120; }
+
+    .hero { padding: 48px 0 28px; }
+    .hero h1 { font-size: clamp(1.8rem, 3.8vw, 2.5rem); font-weight: 800; margin-bottom: 10px; }
+    .hero p { color: var(--text-muted); max-width: 720px; }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin: 22px 0 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+    }
+
+    .panel h2 { font-size: 1.2rem; margin-bottom: 10px; color: var(--accent); }
+    .panel h3 { font-size: 1rem; margin: 14px 0 6px; }
+    .panel p { color: var(--text-muted); font-size: 0.94rem; margin-bottom: 10px; }
+    .panel ul { padding-left: 20px; color: var(--text-muted); font-size: 0.93rem; }
+    .panel li { margin-bottom: 6px; }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px; }
+
+    .rule-box {
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+    }
+
+    .rule-box.do { background: var(--ok-soft); border-color: var(--ok); }
+    .rule-box.dont { background: var(--bad-soft); border-color: var(--bad); }
+    .rule-box h3 { margin-bottom: 8px; font-size: 0.98rem; }
+    .rule-box.do h3 { color: var(--ok); }
+    .rule-box.dont h3 { color: var(--bad); }
+    .rule-box ul { padding-left: 18px; font-size: 0.9rem; color: var(--text-main); }
+
+    pre.code-box {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--accent); color: #0b1120; }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border); }
+
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 26px 0;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-inner a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="./index.html" class="brand">
+        <svg width="36" height="36" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="VPL Logo">
+          <circle cx="60" cy="60" r="56" fill="#0b152a" stroke="#38bdf8" stroke-width="5" />
+          <text x="60" y="69" text-anchor="middle" fill="#f1f5f9" font-family="Consolas, monospace" font-size="30" font-weight="800">VPL</text>
+        </svg>
+        <div>
+          <div class="brand-title">Virtual Physics Laboratory</div>
+          <div class="brand-sub mono">EXPERIMENT CREATOR GUIDE</div>
+        </div>
+      </a>
+
+      <div class="nav-right">
+        <a href="./index.html" class="nav-link">← Back to Library</a>
+        <div class="theme-switch" role="group" aria-label="Theme Switcher">
+          <button class="theme-btn active" data-set-theme="default">DEFAULT</button>
+          <button class="theme-btn" data-set-theme="dawn">DAWN</button>
+          <button class="theme-btn" data-set-theme="dusk">DUSK</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Create Your Own VPL Experiment</h1>
+      <p>
+        Every simulation in VPL is a single, offline-ready <span class="mono">.py</span> plugin running on the
+        <strong>VPL Universal Engine</strong> (Panda3D). Read the guide below to code one yourself, or switch
+        to the <strong>AI Prompt</strong> tab and copy-paste our specification into any AI chatbot.
+      </p>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="human">1. For Humans (Full Format Guide)</button>
+        <button class="tab-btn" data-tab="ai">2. AI Creation Prompt (Copy &amp; Paste)</button>
+      </div>
+    </section>
+
+    <!-- HUMAN GUIDE TAB -->
+    <div id="tab-human" class="tab-panel active">
+      <div class="two-col">
+        <div class="rule-box do">
+          <h3>✓ What to Do</h3>
+          <ul>
+            <li>Put everything in a single <span class="mono">.py</span> file.</li>
+            <li>Define <span class="mono">DEFAULT_PARAMS = {...}</span> at the top.</li>
+            <li>Define <span class="mono">def setup(engine, params: dict) -> None:</span></li>
+            <li>Use only Python stdlib, <span class="mono">panda3d.core</span>, and <span class="mono">direct.gui.DirectGui</span>.</li>
+            <li>Call <span class="mono">.remove_node()</span> before replacing dynamic geometry each frame.</li>
+            <li>Use <span class="mono">DirectSlider</span> on a right-side <span class="mono">DirectFrame</span> for mouse controls.</li>
+          </ul>
+        </div>
+        <div class="rule-box dont">
+          <h3>✕ What NOT to Do</h3>
+          <ul>
+            <li>Do <strong>not</strong> subclass <span class="mono">ShowBase</span> or open a new window.</li>
+            <li>Do <strong>not</strong> use <span class="mono">tkinter</span>, <span class="mono">customtkinter</span>, <span class="mono">pygame</span>, <span class="mono">matplotlib</span>, or <span class="mono">numpy</span>.</li>
+            <li>Do <strong>not</strong> add <span class="mono">if __name__ == "__main__":</span> or a <span class="mono">run()</span> loop.</li>
+            <li>Do <strong>not</strong> depend on external images, 3D models, internet URLs, or extra <span class="mono">pip</span> packages.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Required Skeleton</h2>
+        <p>Every VPL plugin starts from this exact structure so <span class="mono">VPL.exe</span> can load it cleanly:</p>
+        <pre class="code-box mono">"""Experiment Name (v1.0.0)
+Short 1-2 line description of the 3D physics simulation.
+"""
+import math
+from panda3d.core import (
+    Geom, GeomNode, GeomTriangles, GeomVertexData,
+    GeomVertexFormat, GeomVertexWriter, LineSegs, TextNode,
+)
+from direct.gui.DirectGui import DirectButton, DirectFrame, DirectLabel, DirectSlider
+
+DEFAULT_PARAMS = {
+    "param_a": 1.0,
+    "param_b": 10,
+}
+
+def setup(engine, params: dict) -> None:
+    cfg = {**DEFAULT_PARAMS, **(params or {})}
+    state = {
+        "param_a": float(cfg["param_a"]),
+        "param_b": int(cfg["param_b"]),
+        "scene_nps": [],
+        "sliders": {},
+        "val_lbls": {},
+        "stats_lbl": None,
+        "updating_ui": False,
+    }
+    # Set camera, build 3D scene, add DirectGUI side panel, bind hotkeys, and set_update()</pre>
+      </div>
+
+      <div class="panel">
+        <h2>VPL <span class="mono">engine</span> API Reference</h2>
+        <ul>
+          <li><strong>Camera:</strong> <span class="mono">engine.cam_pos = [x, y, z]</span>, <span class="mono">engine.yaw = 0.0</span>, <span class="mono">engine.pitch = -20.0</span></li>
+          <li><strong>Reference Grid:</strong> <span class="mono">engine.add_grid(half_size=10, step=1, color=(0.16, 0.22, 0.30, 1.0))</span></li>
+          <li><strong>Solid Box:</strong> <span class="mono">engine.add_box(sx, sy, sz, pos=(x, y, z), color=(r, g, b))</span></li>
+          <li><strong>Line Segment:</strong> <span class="mono">engine.add_line(p1, p2, (r, g, b, a), thickness=2.0)</span></li>
+          <li><strong>Custom Geometry:</strong> <span class="mono">engine.render.attach_new_node(geom_node)</span> (for <span class="mono">GeomNode</span> or <span class="mono">LineSegs.create()</span>)</li>
+          <li><strong>Keyboard Shortcuts:</strong> <span class="mono">engine.accept("arrow_up", callback, [args])</span></li>
+          <li><strong>Animation Loop:</strong> <span class="mono">engine.set_update(update)</span> where <span class="mono">def update(dt: float) -> None:</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>Side Control Panel &amp; Performance Tips</h2>
+        <ul>
+          <li>Place a right-side <span class="mono">DirectFrame</span> overlay at <span class="mono">pos=(0.94, 0, 0)</span> with <span class="mono">frameSize=(-0.34, 0.34, -0.92, 0.92)</span>.</li>
+          <li>Use a <span class="mono">state["updating_ui"] = True/False</span> guard when updating slider values from presets or hotkeys.</li>
+          <li>Call <span class="mono">np.set_two_sided(True)</span> on flat meshes and <span class="mono">np.set_transparency(True)</span> when vertex alpha &lt; 1.0.</li>
+          <li>Keep vertex/line counts moderate so simulations run smoothly on dual-core laptops without dedicated GPUs.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- AI PROMPT TAB -->
+    <div id="tab-ai" class="tab-panel">
+      <div class="panel">
+        <div class="prompt-header">
+          <div>
+            <h2>Copy-Paste AI Prompt</h2>
+            <p style="margin-bottom: 0;">Copy this prompt, paste it into any AI chatbot, and add: <em>"Create [experiment_name].py in this exact format."</em></p>
+          </div>
+          <button class="btn btn-primary" onclick="copyAIPrompt()">Copy AI Prompt</button>
+        </div>
+
+        <pre id="ai-prompt-text" class="code-box mono"># VPL Universal Engine — Experiment Plugin Specification
+
+You are writing a **3D interactive physics experiment plugin** for the **Virtual Physics Laboratory (VPL)** desktop application (Windows, Panda3D + PyInstaller).
+
+## 1. Critical Rules (What NOT to Do)
+- **DO NOT** subclass `ShowBase` or create a new Panda3D window.
+- **DO NOT** use `tkinter`, `customtkinter`, `pygame`, `matplotlib`, or `numpy`.
+- **DO NOT** include `if __name__ == "__main__":` loops or a `run()` function.
+- **DO NOT** require external assets, textures, `.egg`/`.gltf` files, internet access, or extra `pip` packages.
+- If you violate any of the above, the experiment will fail to render inside VPL's player.
+
+## 2. Allowed Libraries (Already Bundled in `VPL.exe`)
+- Python standard library (`math`, `random`, `colorsys`, etc.)
+- `panda3d.core` (`Geom`, `GeomNode`, `GeomTriangles`, `GeomVertexData`, `GeomVertexFormat`, `GeomVertexWriter`, `LineSegs`, `TextNode`, etc.)
+- `direct.gui.DirectGui` (`DirectFrame`, `DirectSlider`, `DirectLabel`, `DirectButton`)
+
+## 3. Required File Structure
+The entire experiment must be a **single, self-contained `.py` file** containing:
+1. A module docstring with title, version, and 1-2 line summary.
+2. A top-level `DEFAULT_PARAMS = {...}` dict containing all default numeric/boolean parameters.
+3. A top-level entry point: `def setup(engine, params: dict) -> None:`
+
+## 4. VPL `engine` API Reference
+Inside `setup(engine, params)`, VPL provides `engine`:
+- Camera: `engine.cam_pos = [x, y, z]`, `engine.yaw = 0.0`, `engine.pitch = -20.0`
+- Helpers:
+  - `engine.add_grid(half_size=10, step=1, color=(0.16, 0.22, 0.30, 1.0))`
+  - `engine.add_box(sx, sy, sz, pos=(x, y, z), color=(r, g, b))`
+  - `engine.add_line(p1, p2, (r, g, b, a), thickness=2.0)`
+  - `engine.render.attach_new_node(geom_node)`
+- Input &amp; Animation:
+  - `engine.accept("key_name", callback, [args])`
+  - `engine.set_update(update)` where `def update(dt: float) -> None:` runs every frame.
+
+## 5. Geometry &amp; Memory Rules
+- Always set `np.set_two_sided(True)` on flat `GeomNode` meshes.
+- Use `np.set_transparency(True)` when vertex alpha &lt; 1.0.
+- Always call `.remove_node()` on previous dynamic NodePaths before attaching replacements in `rebuild_scene()` and `update(dt)`.
+
+## 6. Side Control Panel (Mouse Sliders + Keys + Telemetry)
+- Right-side `DirectFrame` overlay: `frameColor=(0.05, 0.08, 0.14, 0.88)`, `frameSize=(-0.34, 0.34, -0.92, 0.92)`, `pos=(0.94, 0, 0)`.
+- Use `DirectSlider` widgets with a `state["updating_ui"]` guard for presets and hotkeys.
+- Include value labels, toggle `DirectButton`s, quick preset buttons (including Default [R]), a live telemetry `DirectLabel`, and matching `engine.accept(...)` keyboard shortcuts.
+
+## 7. Deliverable Requirements
+- Output the **complete, runnable `.py` file** with no placeholders or TODOs.
+- Keep physics math accurate and lightweight enough for older dual-core laptops.</pre>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>VPL — Virtual Physics Laboratory</strong> &nbsp;|&nbsp;
+        <span class="mono">POWERED BY: HOQUESTATION</span> &nbsp;|&nbsp; Created by <strong>ASEEF</strong>
+      </div>
+      <div>
+        Support: <a href="mailto:aero.innovationlab@gmail.com">aero.innovationlab@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast mono"></div>
+
+  <script>
+    const root = document.documentElement;
+    const themeBtns = document.querySelectorAll("[data-set-theme]");
+
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      themeBtns.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.setTheme === theme);
+      });
+      try { localStorage.setItem("vpl_web_theme", theme); } catch (e) {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem("vpl_web_theme"); } catch (e) { return null; }
+    })();
+    if (savedTheme) applyTheme(savedTheme);
+
+    themeBtns.forEach(btn => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+    });
+
+    // Tab switcher
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("tab-human").classList.toggle("active", target === "human");
+        document.getElementById("tab-ai").classList.toggle("active", target === "ai");
+      });
+    });
+
+    // Toast + Copy AI Prompt
+    let toastTimer;
+    function notify(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function copyAIPrompt() {
+      const text = document.getElementById("ai-prompt-text").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        notify("AI prompt copied! Paste it into any AI to generate a VPL experiment.");
+      }).catch(() => {
+        notify("Could not copy automatically — select the prompt text manually.");
+      });
+    }
+  </script>
+</body>
+</html>
